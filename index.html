@@ -220,7 +220,16 @@ const NEW_SINCE = "2026-12";
 const NEW_LABEL = "December 2026";
 function isNew(t) { return !!t.added && t.added >= NEW_SINCE; }
 
-let state = { search: "", themes: [], skill: "All", type: "All", openSource: false, free: false, isNew: false };
+// AI type groups, following the Joshi et al. (2026) taxonomy
+const AI_GROUPS = ["Traditional", "Generative (constrained)", "Not AI (frameworks)"];
+function aiGroup(t) {
+  const a = (t.aiType || "").toLowerCase();
+  if (a.startsWith("n/a")) return "Not AI (frameworks)";
+  if (a.includes("generative")) return "Generative (constrained)";
+  return "Traditional";
+}
+
+let state = { search: "", themes: [], skill: "All", type: "All", openSource: false, free: false, isNew: false, aiGroup: "All" };
 
 function toggleAbout() {
   const text = document.getElementById("about-text");
@@ -247,16 +256,17 @@ function getFiltered() {
     if (state.openSource && !t.openSource) return false;
     if (state.free && !t.free) return false;
     if (state.isNew && !isNew(t)) return false;
+    if (state.aiGroup !== "All" && aiGroup(t) !== state.aiGroup) return false;
     return true;
   });
 }
 
 function hasFilters() {
-  return state.search || state.themes.length || state.skill !== "All" || state.type !== "All" || state.openSource || state.free || state.isNew;
+  return state.search || state.themes.length || state.skill !== "All" || state.type !== "All" || state.openSource || state.free || state.isNew || state.aiGroup !== "All";
 }
 
 function clearAll() {
-  state = { search: "", themes: [], skill: "All", type: "All", openSource: false, free: false, isNew: false };
+  state = { search: "", themes: [], skill: "All", type: "All", openSource: false, free: false, isNew: false, aiGroup: "All" };
   document.getElementById("search").value = "";
   renderSidebar();
   renderTools();
@@ -271,6 +281,7 @@ function toggleTheme(t) {
 
 function setSkill(s) { state.skill = s; renderSidebar(); renderTools(); }
 function setType(t) { state.type = t; renderSidebar(); renderTools(); }
+function setAiGroup(g) { state.aiGroup = g; renderSidebar(); renderTools(); }
 function toggleNew() { state.isNew = !state.isNew; renderSidebar(); renderTools(); }
 function toggleFree() { state.free = !state.free; renderSidebar(); renderTools(); }
 function toggleOSS() { state.openSource = !state.openSource; renderSidebar(); renderTools(); }
@@ -295,6 +306,14 @@ function renderSidebar() {
   ["All","Applications","Frameworks"].forEach(t => {
     const c = t === "All" ? TOOLS.length : t === "Applications" ? TOOLS.filter(x=>x.type==="application").length : TOOLS.filter(x=>x.type==="framework").length;
     html += `<div class="side-item ${state.type === t ? 'active' : ''}" onclick="setType('${t}')"><span>${t}</span><span class="side-count">${c}</span></div>`;
+  });
+  html += '</div>';
+
+  html += '<div class="side-section"><div class="side-label">AI Type</div>';
+  ["All", ...AI_GROUPS].forEach(g => {
+    const c = g === "All" ? TOOLS.length : TOOLS.filter(x => aiGroup(x) === g).length;
+    if (g !== "All" && c === 0) return;
+    html += `<div class="side-item ${state.aiGroup === g ? 'active' : ''}" onclick="setAiGroup('${g}')"><span>${g}</span><span class="side-count">${c}</span></div>`;
   });
   html += '</div>';
 
