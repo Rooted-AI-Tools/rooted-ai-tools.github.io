@@ -86,7 +86,10 @@ a { color: #1a1a1a; }
 .pill-advanced { background: #fce4ec; color: #1a1a1a; }
 .pill-free { background: #e3f2fd; color: #1565c0; }
 .pill-oss { background: #f3e5f5; color: #6a1b9a; }
-.pill-new { background: #e0f2f1; color: #00695c; }
+.new-dot { display: inline-block; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; background: #e0f2f1; border: 2px solid #00695c; vertical-align: middle; position: relative; top: -1px; }
+.tool-name-wrap .new-dot { margin-right: 7px; }
+.drawer-new { display: inline-flex; align-items: center; gap: 6px; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 500; color: #00695c; margin-left: 8px; vertical-align: middle; white-space: nowrap; }
+.drawer-new .new-dot { top: 0; }
 .pill-framework { background: #f0f0f0; color: #555; }
 .theme-tag { display: inline-block; padding: 1px 6px; border-radius: 2px; font-size: 11px; background: #f5f5f5; color: #666; border: 1px solid #e8e8e8; }
 
@@ -155,7 +158,7 @@ a { color: #1a1a1a; }
     <div class="result-count" id="result-count"></div>
     <div id="tool-list"></div>
     <div class="foot-note">
-      This directory was developed by <a href="https://www.aniaki.work" target="_blank" rel="noopener noreferrer">Adrien Tofighi-Niaki</a>, and builds on research originally conducted for the <a href="https://www.redaa.org/risks-and-benefits-artificial-intelligence-locally-led-nature-restoration" target="_blank" rel="noopener noreferrer">International Institute for Environment and Development</a>. For questions, concerns or contributions, please <a href="mailto:tofighi.adrien@gmail.com">message me</a>.
+      This directory is developed and managed by <a href="https://www.aniaki.work/" target="_blank" rel="noopener noreferrer">Adrien Tofighi-Niaki</a>. It builds on research originally conducted for the <a href="https://www.redaa.org/risks-and-benefits-artificial-intelligence-locally-led-nature-restoration" target="_blank" rel="noopener noreferrer">International Institute for Environment and Development</a>. For questions, concerns or contributions, please <a href="mailto:tofighi.adrien@gmail.com">message me</a>.
     </div>
     <div class="copyright">Rooted AI · © 2026</div>
   </main>
@@ -205,6 +208,9 @@ const TOOLS = [
   { id:"plantvillage-nuru", added:"2026-12", name:"PlantVillage Nuru", type:"application", org:"Penn State University / IITA / FAO", description:"A free smartphone app that diagnoses crop diseases and pest damage offline from photos of leaves, starting with major cassava diseases and since expanded to potato and other crops. CGIAR reports it has proved twice as accurate as extension workers in diagnosis. Developed at Penn State with the International Institute of Tropical Agriculture (IITA) and FAO, and linked to the open-access PlantVillage crop health library.", url:"https://play.google.com/store/apps/details?id=plantvillage.nuru", themes:["Agriculture & Food Security"], accessibility:"Free (Android and iOS); works offline; not open-source", languages:["English", "Swahili", "French", "Twi", "Hindi"], aiType:"Traditional (computer vision)", skillLevel:"Basic", skillNote:"Smartphone app; point the camera at a leaf to receive a diagnosis and advice.", openSource:false, free:true },
   { id:"climate-policy-radar", added:"2026-12", name:"Climate Policy Radar", type:"application", org:"Climate Policy Radar (non-profit CIC)", description:"An open database and search tool using natural language processing to make climate laws, policies, litigation, and international climate submissions from every country searchable in full text, including documents in dozens of languages with English translation. Built in partnership with the Grantham Research Institute at LSE (Climate Change Laws of the World) and Columbia's Sabin Center (Global Climate Change Litigation database). Useful for tracking government commitments and comparing them against action.", url:"https://app.climatepolicyradar.org/", themes:["Climate & Disaster"], accessibility:"Free; data and tools openly available (code on GitHub, models on Hugging Face). Funders include Quadrature and Sequoia climate foundations and Google.org.", languages:["English (documents searchable in original languages with machine translation)"], aiType:"Traditional (NLP)", skillLevel:"Basic", skillNote:"Web search interface; no technical skills needed.", openSource:true, free:true },
 ];
+
+// Always list tools alphabetically by name
+TOOLS.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 
 const ALL_THEMES = ["Agriculture & Food Security","Biodiversity & Wildlife","Climate & Disaster","Cultural Sovereignty","Extractives & Pollution","Forests & Land","Health","Marine & Freshwater"];
 
@@ -276,7 +282,7 @@ function renderSidebar() {
   let html = '';
   const newCount = TOOLS.filter(isNew).length;
   if (newCount > 0) {
-    html += `<div class="side-item ${state.isNew ? 'active' : ''}" onclick="toggleNew()" title="Added in ${NEW_LABEL}" style="margin-top:4px"><span>${state.isNew ? '✓ ' : ''}Recently added</span><span class="side-count">${newCount}</span></div>`;
+    html += `<div class="side-item ${state.isNew ? 'active' : ''}" onclick="toggleNew()" title="Added in ${NEW_LABEL}" style="margin-top:4px"><span>${state.isNew ? '✓ ' : ''}<span class="new-dot" style="margin-right:6px" aria-hidden="true"></span>Recently added</span><span class="side-count">${newCount}</span></div>`;
     html += '<div class="side-section" style="margin-top:8px"></div>';
   }
   html += '<div class="side-label" style="margin-top:4px">Themes</div>';
@@ -333,15 +339,15 @@ function renderTools() {
   let html = '';
   filtered.forEach(tool => {
     const pillClass = "pill pill-" + tool.skillLevel.toLowerCase();
-    let tags = isNew(tool) ? '<span class="pill pill-new">New</span>' : '';
-    tags += `<span class="${pillClass}">${tool.skillLevel}</span>`;
+    let tags = `<span class="${pillClass}">${tool.skillLevel}</span>`;
+    const newDot = isNew(tool) ? `<span class="new-dot" title="Recently added (${NEW_LABEL})" aria-label="Recently added"></span>` : '';
     if (tool.free) tags += '<span class="pill pill-free">Free</span>';
     if (tool.openSource) tags += '<span class="pill pill-oss">Open Source</span>';
     tool.themes.forEach(t => { tags += `<span class="theme-tag">${t}</span>`; });
     const fwTag = tool.type === "framework" ? ' <span class="pill pill-framework">Framework</span>' : '';
 
     html += `<div class="tool-row" onclick="openDrawer('${tool.id}')">
-      <div><span class="tool-name">${tool.name}</span>${fwTag}</div>
+      <div class="tool-name-wrap">${newDot}<span class="tool-name">${tool.name}</span>${fwTag}</div>
       <div class="tool-org">${tool.org}</div>
       <div class="tool-desc">${tool.description}</div>
       <div class="tool-tags">${tags}</div>
@@ -355,7 +361,7 @@ function openDrawer(id) {
   const tool = TOOLS.find(t => t.id === id);
   if (!tool) return;
 
-  let pills = isNew(tool) ? `<span class="pill pill-new">New · ${NEW_LABEL}</span> ` : '';
+  let pills = '';
   if (tool.type === "framework") pills += '<span class="pill pill-framework">Accountability Framework</span> ';
   pills += `<span class="pill pill-${tool.skillLevel.toLowerCase()}">${tool.skillLevel}</span> `;
   if (tool.free) pills += '<span class="pill pill-free">Free</span> ';
@@ -380,7 +386,7 @@ function openDrawer(id) {
     <div class="drawer-header">
       <div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px">${pills}</div>
-        <h2 class="drawer-title">${tool.name}</h2>
+        <h2 class="drawer-title">${tool.name}${isNew(tool) ? `<span class="drawer-new" title="Added in ${NEW_LABEL}"><span class="new-dot" aria-hidden="true"></span>(Recently added)</span>` : ''}</h2>
         <div class="drawer-org">${tool.org}</div>
       </div>
       <button class="drawer-close" onclick="closeDrawer()">✕</button>
